@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Wallet Tracker</title>
+  <meta name="theme-color" content="#5c46ff" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --bg-top: #4d32d9;
+      --bg-bottom: #1f1b63;
+      --card: rgba(255,255,255,0.14);
+      --text: #fff;
+      --soft: rgba(255,255,255,0.82);
+      --yellow: #ffd84d;
+      --mint: #98f5d5;
+      --red: #ffd4d4;
+      --shadow: 0 18px 40px rgba(0,0,0,0.22);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(255,255,255,0.22) 0 2px, transparent 3px),
+        radial-gradient(circle at 84% 23%, rgba(255,255,255,0.16) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 78% 76%, rgba(255,255,255,0.16) 0 1.8px, transparent 3px),
+        radial-gradient(circle at 22% 82%, rgba(255,255,255,0.18) 0 2px, transparent 3px),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app { max-width: 1100px; margin: 0 auto; }
+    .title { text-align: center; margin-bottom: 16px; }
+    .title h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.04;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.18);
+    }
+    .title p { margin: 8px 0 0; color: var(--soft); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-inner { padding: 18px; }
+    .section-title {
+      margin: 0 0 12px;
+      font-weight: 900;
+      font-size: 1.06rem;
+      letter-spacing: 0.02em;
+    }
+
+    .child-tabs { display: grid; gap: 12px; }
+    .tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      border-radius: 20px;
+      padding: 12px;
+      cursor: pointer;
+      color: white;
+      background: rgba(255,255,255,0.1);
+      text-align: left;
+      transition: transform .16s ease, background .2s ease;
+    }
+    .tab:hover { transform: translateY(-1px); }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(255,216,77,0.35), rgba(151,217,255,0.22), rgba(255,159,211,0.25));
+      outline: 2px solid rgba(255,255,255,0.18);
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(255,255,255,0.2);
+      border: 3px solid rgba(255,255,255,0.34);
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+    .avatar.large { width: 96px; height: 96px; font-size: 2.3rem; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tab-name { font-weight: 900; font-size: 1.1rem; }
+    .tab-sub { font-size: 0.9rem; color: var(--soft); margin-top: 2px; }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .name { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); }
+    .subline { margin: 6px 0 0; color: var(--soft); }
+
+    .card {
+      background: linear-gradient(135deg, rgba(255,216,77,0.18), rgba(151,217,255,0.18), rgba(255,159,211,0.14));
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .tally-label { margin: 0; color: var(--soft); }
+    .tally {
+      font-size: clamp(3.2rem, 10vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1;
+      margin: 8px 0 12px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.16);
+    }
+    .stars-visual {
+      min-height: 2.4rem;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 4px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 12px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: var(--shadow);
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .btn:active { transform: translateY(0); }
+    .btn.plus { background: var(--mint); color: #0d4434; }
+    .btn.redeem { background: linear-gradient(135deg, #ffe774, #ffc748); color: #563a00; }
+    .btn.secondary { background: rgba(255,255,255,0.18); color: white; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .mini-panel {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    input[type="file"], input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 12px;
+      font: inherit;
+      margin-bottom: 10px;
+    }
+
+    .helper { margin: 10px 0 0; font-size: 0.88rem; color: var(--soft); }
+    .form-row { display: grid; grid-template-columns: 1.4fr .8fr; gap: 10px; }
+
+    .history {
+      margin: 0;
+      padding-left: 20px;
+      max-height: 280px;
+      overflow: auto;
+    }
+    .history li { margin: 0 0 8px; line-height: 1.35; }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      opacity: 0.85;
+      text-align: centre;
+    }
+
+    @media (max-width: 820px) {
+      .layout, .two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 14px; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-row { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">
+      <h1>⭐ Star Wallet ⭐</h1>
+      <p>A cheerful little star wallet for Ashlee and Aryan.</p>
+    </div>
+
+    <div class="layout">
+      <aside class="panel">
+        <div class="panel-inner">
+          <h2 class="section-title">Choose a child</h2>
+          <div class="child-tabs" id="childTabs"></div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="panel-inner">
+          <div class="hero">
+            <div class="avatar large" id="mainAvatar"></div>
+            <div>
+              <h2 class="name" id="childName"></h2>
+              <p class="subline" id="childSubline"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="tally-label">Current stars tally</p>
+            <div class="tally" id="scoreDisplay">0</div>
+            <div class="stars-visual" id="starsDisplay"></div>
+          </div>
+
+          <div class="mini-panel" style="margin-bottom:16px;">
+            <h3 class="section-title">Add stars</h3>
+            <div class="controls">
+              <button class="btn plus" data-change="1">+1 ⭐</button>
+              <button class="btn plus" data-change="5">+5 ⭐</button>
+              <button class="btn plus" data-change="10">+10 ⭐</button>
+              <button class="btn plus" data-change="20">+20 ⭐</button>
+            </div>
+            <p class="helper">This works like a little wallet. Stars go in here until they are redeemed.</p>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-panel">
+              <h3 class="section-title">Redeem stars</h3>
+              <input type="text" id="redeemItem" placeholder="Item e.g. toy car" />
+              <input type="number" id="redeemValue" placeholder="Star value" min="1" step="1" />
+              <button class="btn redeem" id="redeemBtn" style="width:100%;">Redeem</button>
+              <p class="helper">Enter what was claimed and how many stars it costs.</p>
+            </div>
+
+            <div class="mini-panel">
+              <h3 class="section-title">Profile picture</h3>
+              <label for="photoUpload">Upload or change photo</label>
+              <input type="file" id="photoUpload" accept="image/*" />
+              <p class="helper">You can add a photo for each child. It stays saved in this browser.</p>
+            </div>
+          </div>
+
+          <div class="mini-panel" style="margin-top:18px;">
+            <h3 class="section-title">Recent activity</h3>
+            <ul class="history" id="historyList"></ul>
+            <button class="btn secondary" id="clearHistory" style="margin-top:10px; width:100%;">Clear activity</button>
+          </div>
+
+          <p class="helper" style="text-align:center; margin-top:14px;">Made with stars, sparkles, and just enough wallet logic.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'star-wallet-tracker-v2';
+
+    const defaultData = {
+      activeChildId: 'ashlee',
+      children: [
+        {
+          id: 'ashlee',
+          name: 'Ashlee',
+          ageLabel: 'Age 6',
+          emoji: '🌟',
+          photo: '',
+          score: 0,
+          history: []
+        },
+        {
+          id: 'aryan',
+          name: 'Aryan',
+          ageLabel: 'Age 3',
+          emoji: '🚀',
+          photo: '',
+          score: 0,
+          history: []
+        }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        if (!parsed.children || !Array.isArray(parsed.children)) return structuredClone(defaultData);
+        return parsed;
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    let data = loadData();
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getActiveChild() {
+      return data.children.find(child => child.id === data.activeChildId) || data.children[0];
+    }
+
+    function formatTime() {
+      const now = new Date();
+      return now.toLocaleString([], {
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function createAvatarContent(child) {
+      if (child.photo) return `<img src="${child.photo}" alt="${child.name}" />`;
+      return `<span aria-hidden="true">${child.emoji}</span>`;
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById('childTabs');
+      tabs.innerHTML = data.children.map(child => `
+        <button class="tab ${child.id === data.activeChildId ? 'active' : ''}" data-child-id="${child.id}">
+          <div class="avatar">${createAvatarContent(child)}</div>
+          <div>
+            <div class="tab-name">${child.name}</div>
+            <div class="tab-sub">${child.score} stars</div>
+          </div>
+        </button>
+      `).join('');
+
+      tabs.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          data.activeChildId = btn.dataset.childId;
+          saveData();
+          render();
+        });
+      });
+    }
+
+    function renderMain() {
+      const child = getActiveChild();
+      document.getElementById('mainAvatar').innerHTML = createAvatarContent(child);
+      document.getElementById('childName').textContent = child.name;
+      document.getElementById('childSubline').textContent = `${child.ageLabel} • Little star wallet`;
+      document.getElementById('scoreDisplay').textContent = child.score;
+
+      const starsCount = Math.max(0, Math.min(child.score, 12));
+      document.getElementById('starsDisplay').textContent = '⭐'.repeat(starsCount);
+
+      const historyList = document.getElementById('historyList');
+      if (!child.history.length) {
+        historyList.innerHTML = '<li>No activity yet. Time to earn some stars.</li>';
+      } else {
+        historyList.innerHTML = child.history.slice().reverse().map(item => `<li>${item}</li>`).join('');
+      }
+    }
+
+    function render() {
+      renderTabs();
+      renderMain();
+      document.getElementById('redeemItem').value = '';
+      document.getElementById('redeemValue').value = '';
+    }
+
+    function addStars(amount) {
+      const child = getActiveChild();
+      child.score += amount;
+      child.history.push(`${formatTime()}: +${amount} stars added`);
+      child.history = child.history.slice(-50);
+      saveData();
+      render();
+    }
+
+    function redeemStars() {
+      const child = getActiveChild();
+      const item = document.getElementById('redeemItem').value.trim();
+      const value = Number(document.getElementById('redeemValue').value);
+
+      if (!item) {
+        alert('Please enter the item being redeemed.');
+        return;
+      }
+      if (!Number.isInteger(value) || value <= 0) {
+        alert('Please enter a valid star value.');
+        return;
+      }
+      if (value > child.score) {
+        alert(`${child.name} does not have enough stars yet.`);
+        return;
+      }
+
+      child.score -= value;
+      child.history.push(`${formatTime()}: redeemed ${value} stars for ${item}`);
+      child.history = child.history.slice(-50);
+      saveData();
+      render();
+    }
+
+    function clearHistory() {
+      const child = getActiveChild();
+      child.history = [];
+      saveData();
+      render();
+    }
+
+    document.querySelectorAll('[data-change]').forEach(btn => {
+      btn.addEventListener('click', () => addStars(Number(btn.dataset.change)));
+    });
+
+    document.getElementById('redeemBtn').addEventListener('click', redeemStars);
+    document.getElementById('clearHistory').addEventListener('click', clearHistory);
+
+    document.getElementById('photoUpload').addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const child = getActiveChild();
+        child.photo = reader.result;
+        child.history.push(`${formatTime()}: profile picture updated`);
+        child.history = child.history.slice(-50);
+        saveData();
+        render();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
